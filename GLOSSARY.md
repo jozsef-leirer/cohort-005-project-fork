@@ -110,7 +110,7 @@ A durable record telling one person that something outside their own actions hap
 _Avoid_: In-app notification, Alert, Message, Activity
 
 **Notification Type**:
-A kind of Notification: what triggers it, how it is worded, and the rule for whom it reaches. The catalogue is a list of these, not of individual Notifications.
+A kind of Notification: what triggers it, how it is worded, the rule for whom it reaches, and whether its Notifications collapse in the Notification Feed. The catalogue is a list of these, not of individual Notifications.
 _Avoid_: Event, Template, Category
 
 **Notification Feed**:
@@ -136,6 +136,10 @@ _Avoid_: New, Seen, Unseen
 **Read**:
 A Notification its Recipient has opened, or has marked Read along with the rest. It cannot become Unread again.
 _Avoid_: Acknowledged, Dismissed, Archived
+
+**Collapsed Group**:
+Several consecutive Notifications shown in the Notification Feed as a single item, because they are addressed to the same Recipient, are of the same Notification Type, share one Subject, and are all Unread or all Read. It is a way of showing Notifications, not a Notification: it is never stored, never fired, and its summary line is written as the Notification Feed draws it, while each Notification inside keeps the wording it was fired with. Opening one makes every Notification in it Read. Only a Notification Type whose Notifications are interchangeable collapses.
+_Avoid_: Digest, Batch, Rollup, Bundle
 
 **Toast**:
 A message that appears briefly to tell someone how their own action went, and is never stored or counted. The opposite of a Notification in both who it is for and how long it lasts.
