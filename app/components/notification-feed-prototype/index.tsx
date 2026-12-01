@@ -42,13 +42,14 @@ import {
   type ScenarioKey,
 } from "./data";
 
-const VARIANTS = ["A", "B", "C"] as const;
+const VARIANTS = ["A", "B", "C", "D"] as const;
 type VariantKey = (typeof VARIANTS)[number];
 
 const VARIANT_NAMES: Record<VariantKey, string> = {
   A: "Bell in the sidebar header → popover",
   B: "Nav item → full /notifications page",
   C: "Ambient tray above the user block",
+  D: "A's popover, B's rows",
 };
 
 const TYPE_ICON: Record<NotificationType, React.ReactNode> = {
@@ -587,6 +588,155 @@ function VariantC({ scenario }: { scenario: ScenarioKey }) {
   );
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Variant D — A's bell + popover, carrying B's richer rows            */
+/* ------------------------------------------------------------------ */
+
+function VariantD({ scenario }: { scenario: ScenarioKey }) {
+  const { items, unread, loading, openItem, markAll } = useFeed(scenario);
+  const [open, setOpen] = useState(true);
+
+  let lastBucket = "";
+  return (
+    <>
+      <SidebarShell
+        headerExtra={
+          <button
+            onClick={() => setOpen((o) => !o)}
+            className={cn(
+              "relative rounded-md p-1.5 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+              open && "bg-sidebar-accent text-sidebar-accent-foreground"
+            )}
+          >
+            <Bell className="size-4" />
+            {unread > 0 && (
+              <Badge count={unread} className="absolute -right-1 -top-1" />
+            )}
+          </button>
+        }
+      />
+      {open && (
+        <div className="fixed left-[15rem] top-3 z-50 flex max-h-[80vh] w-[26rem] flex-col overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-xl">
+          <div className="flex items-center justify-between border-b px-4 py-3">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-semibold">Notifications</span>
+              <Badge count={unread} />
+            </div>
+            {unread > 0 && (
+              <button
+                onClick={markAll}
+                className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+              >
+                <Check className="size-3" />
+                Mark all read
+              </button>
+            )}
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-1.5">
+            {loading ? (
+              <>
+                <RowSkeleton />
+                <RowSkeleton wide />
+                <RowSkeleton />
+              </>
+            ) : items.length === 0 ? (
+              <EmptyState compact />
+            ) : (
+              items.map((item) => {
+                const bucket = dayBucket(item.head.createdAt);
+                const header = bucket !== lastBucket ? bucket : null;
+                lastBucket = bucket;
+                return (
+                  <div key={item.head.id}>
+                    {header && (
+                      <h2 className="sticky top-0 z-10 bg-popover px-2.5 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground first:pt-1">
+                        {header}
+                      </h2>
+                    )}
+                    <button
+                      onClick={() => openItem(item)}
+                      className={cn(
+                        "flex w-full items-start gap-3 rounded-lg border-l-2 px-2.5 py-2.5 text-left transition-colors hover:bg-accent/50",
+                        item.head.readAt
+                          ? "border-transparent"
+                          : "border-primary bg-primary/[0.04]"
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          "flex size-8 shrink-0 items-center justify-center rounded-md",
+                          item.head.readAt
+                            ? "bg-muted text-muted-foreground"
+                            : "bg-primary/10 text-primary"
+                        )}
+                      >
+                        {TYPE_ICON[item.head.type]}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className={cn(
+                            "text-sm leading-snug",
+                            item.head.readAt
+                              ? "text-muted-foreground"
+                              : "font-medium"
+                          )}
+                        >
+                          {item.rows.length > 1
+                            ? groupSummary(item)
+                            : item.head.body}
+                        </p>
+                        <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+                          <span className="shrink-0">
+                            {relativeTime(item.head.createdAt)}
+                          </span>
+                          {item.rows.length > 1 && (
+                            <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 font-medium">
+                              {item.rows.length} replies
+                            </span>
+                          )}
+                          {NAMED_ACTOR[item.head.type] &&
+                            item.rows.length === 1 &&
+                            item.head.actorAvatarUrl && (
+                              <img
+                                src={item.head.actorAvatarUrl}
+                                alt=""
+                                className="size-4 shrink-0 rounded-full object-cover"
+                              />
+                            )}
+                          {item.rows.length > 1 && (
+                            <span className="flex shrink-0 -space-x-1.5">
+                              {item.rows.slice(0, 3).map((r) => (
+                                <img
+                                  key={r.id}
+                                  src={r.actorAvatarUrl ?? ""}
+                                  alt=""
+                                  className="size-4 rounded-full object-cover ring-2 ring-popover"
+                                />
+                              ))}
+                            </span>
+                          )}
+                        </p>
+                      </div>
+                    </button>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <div className="border-t px-4 py-2 text-center">
+            <span className="text-xs text-muted-foreground hover:text-foreground">
+              View all notifications
+            </span>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Switcher                                                            */
 /* ------------------------------------------------------------------ */
@@ -627,7 +777,7 @@ function Switcher({
   return (
     <div className="fixed bottom-4 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-2 rounded-full border border-dashed border-yellow-500/60 bg-yellow-50 px-2 py-1.5 text-yellow-950 shadow-lg dark:bg-yellow-950 dark:text-yellow-50">
       <button
-        onClick={() => onVariant(VARIANTS[(i - 1 + 3) % 3]!)}
+        onClick={() => onVariant(VARIANTS[(i - 1 + VARIANTS.length) % VARIANTS.length]!)}
         className="rounded-full p-1 hover:bg-yellow-500/20"
       >
         <ChevronLeft className="size-4" />
@@ -636,7 +786,7 @@ function Switcher({
         {variant} ({VARIANT_NAMES[variant]})
       </span>
       <button
-        onClick={() => onVariant(VARIANTS[(i + 1) % 3]!)}
+        onClick={() => onVariant(VARIANTS[(i + 1) % VARIANTS.length]!)}
         className="rounded-full p-1 hover:bg-yellow-500/20"
       >
         <ChevronRight className="size-4" />
@@ -682,6 +832,7 @@ export function NotificationFeedPrototype() {
       {variant === "A" && <VariantA key={scenario} scenario={scenario} />}
       {variant === "B" && <VariantB key={scenario} scenario={scenario} />}
       {variant === "C" && <VariantC key={scenario} scenario={scenario} />}
+      {variant === "D" && <VariantD key={scenario} scenario={scenario} />}
       <Switcher
         variant={variant}
         scenario={scenario}
