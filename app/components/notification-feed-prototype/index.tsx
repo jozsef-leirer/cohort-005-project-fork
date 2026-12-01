@@ -326,7 +326,7 @@ function VariantA({ scenario }: { scenario: ScenarioKey }) {
                   onClick={() => openItem(item)}
                   className={cn(
                     "flex w-full items-start gap-3 border-b px-4 py-3 text-left last:border-b-0 hover:bg-accent/60",
-                    !item.head.readAt && "bg-primary/[0.04]"
+                    !item.head.readAt && "bg-primary/[0.04] dark:bg-primary/10"
                   )}
                 >
                   {item.rows.length > 1 ? (
@@ -441,7 +441,7 @@ function VariantB({ scenario }: { scenario: ScenarioKey }) {
                         "flex w-full items-start gap-4 rounded-lg border-l-2 px-4 py-4 text-left transition-colors hover:bg-accent/50",
                         item.head.readAt
                           ? "border-transparent"
-                          : "border-primary bg-primary/[0.04]"
+                          : "border-primary bg-primary/[0.04] dark:bg-primary/10"
                       )}
                     >
                       <div
@@ -449,7 +449,7 @@ function VariantB({ scenario }: { scenario: ScenarioKey }) {
                           "flex size-9 shrink-0 items-center justify-center rounded-md",
                           item.head.readAt
                             ? "bg-muted text-muted-foreground"
-                            : "bg-primary/10 text-primary"
+                            : "bg-primary/10 text-primary dark:bg-primary/20"
                         )}
                       >
                         {TYPE_ICON[item.head.type]}
@@ -684,7 +684,7 @@ function VariantD({ scenario }: { scenario: ScenarioKey }) {
                         "flex w-full items-start gap-3 rounded-lg border-l-2 px-2.5 py-2.5 text-left transition-colors hover:bg-accent/50",
                         item.head.readAt
                           ? "border-transparent"
-                          : "border-primary bg-primary/[0.04]"
+                          : "border-primary bg-primary/[0.04] dark:bg-primary/10"
                       )}
                     >
                       <div
@@ -692,7 +692,7 @@ function VariantD({ scenario }: { scenario: ScenarioKey }) {
                           "flex size-8 shrink-0 items-center justify-center rounded-md",
                           item.head.readAt
                             ? "bg-muted text-muted-foreground"
-                            : "bg-primary/10 text-primary"
+                            : "bg-primary/10 text-primary dark:bg-primary/20"
                         )}
                       >
                         {TYPE_ICON[item.head.type]}
