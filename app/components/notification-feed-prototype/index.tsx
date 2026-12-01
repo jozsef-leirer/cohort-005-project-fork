@@ -23,8 +23,10 @@ import {
   CornerUpLeft,
   GraduationCap,
   MessageSquare,
+  Moon,
   Receipt,
   Shield,
+  Sun,
   UserCog,
 } from "lucide-react";
 import { cn } from "~/lib/utils";
@@ -120,6 +122,20 @@ function SidebarShell({
   children?: React.ReactNode;
 }) {
   const nav = ["Browse Courses", "Dashboard", "Questions", "Team"];
+  // The real sidebar's dark-mode toggle is underneath this overlay, so the
+  // prototype has to carry its own or the variants can't be judged in dark.
+  const [isDark, setIsDark] = useState(false);
+  useEffect(() => {
+    setIsDark(document.documentElement.classList.contains("dark"));
+  }, []);
+  function toggleDarkMode() {
+    const next = !isDark;
+    setIsDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    try {
+      localStorage.setItem("cadence-theme", next ? "dark" : "light");
+    } catch {}
+  }
   return (
     <aside className="fixed inset-y-0 left-0 z-40 flex w-56 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
       <div className="flex h-14 items-center justify-between border-b border-sidebar-border px-4">
@@ -139,7 +155,14 @@ function SidebarShell({
         {navExtra}
       </nav>
       {aboveUser}
-      <div className="border-t border-sidebar-border p-3">
+      <div className="space-y-1 border-t border-sidebar-border p-3">
+        <button
+          onClick={toggleDarkMode}
+          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+        >
+          {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+          {isDark ? "Light Mode" : "Dark Mode"}
+        </button>
         <div className="flex items-center gap-3 rounded-md px-3 py-2">
           <img
             src="https://api.dicebear.com/9.x/avataaars/svg?seed=ava-nakamura"
