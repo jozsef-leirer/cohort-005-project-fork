@@ -16,7 +16,18 @@ The issue tracker should have been provided to you. If not, tell the user to run
 
 ### 1. Pin the fixed point
 
-Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
+When the user names a pull request, ask the PR what it targets instead of assuming `main`:
+
+```sh
+base=$(gh pr view <number> --json baseRefName --jq .baseRefName)
+git fetch origin "$base"
+```
+
+The fixed point is then `origin/$base`. A PR raised against a release branch, or against another PR's branch, reviews as a diff against `main` without complaint, and every commit between the two shows up as the author's work.
+
+Otherwise the fixed point is whatever the user said: a commit SHA, branch name, tag, or `HEAD~5`. Ask for it if they said nothing.
+
+Either way, pin the **remote-tracking** ref (`origin/main`) rather than the local branch of the same name. A local `main` nobody has pulled for a week puts a week of other people's commits into the diff.
 
 Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
 
