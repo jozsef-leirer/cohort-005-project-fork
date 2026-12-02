@@ -23,3 +23,9 @@ jobs:
       - run: npm run lint:glossary
       - run: npm run typecheck
       - run: npm run test
+
+      # Advisory, not a gate: two high advisories (zod, shadcn) only clear on a
+      # semver-major bump, so a blocking step would be red today. Drop
+      # continue-on-error once those two are dealt with.
+      - run: npm audit --audit-level=high
+        continue-on-error: true
