@@ -13,10 +13,9 @@ import {
   quizzes,
   quizQuestions,
   quizOptions,
-  quizAttempts,
-  quizAnswers,
 } from "~/db/schema";
 import { db } from "~/db";
+import { deleteQuiz } from "~/lib/curriculum.server";
 import { eq, sql } from "drizzle-orm";
 import { Card, CardContent, CardHeader } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
@@ -137,15 +136,6 @@ function getQuizByLessonId(lessonId: number) {
   return db.select().from(quizzes).where(eq(quizzes.lessonId, lessonId)).get();
 }
 
-function getQuestionsByQuiz(quizId: number) {
-  return db
-    .select()
-    .from(quizQuestions)
-    .where(eq(quizQuestions.quizId, quizId))
-    .orderBy(quizQuestions.position)
-    .all();
-}
-
 function getQuizWithQuestions(quizId: number) {
   const quiz = getQuizById(quizId);
   if (!quiz) return null;
@@ -196,27 +186,6 @@ function updateQuiz(
     .where(eq(quizzes.id, id))
     .returning()
     .get();
-}
-
-function deleteQuiz(id: number) {
-  // Cascade: delete answers -> attempts -> options -> questions -> quiz
-  const questions = getQuestionsByQuiz(id);
-  for (const question of questions) {
-    db.delete(quizOptions).where(eq(quizOptions.questionId, question.id)).run();
-  }
-
-  const attempts = db
-    .select()
-    .from(quizAttempts)
-    .where(eq(quizAttempts.quizId, id))
-    .all();
-  for (const attempt of attempts) {
-    db.delete(quizAnswers).where(eq(quizAnswers.attemptId, attempt.id)).run();
-  }
-
-  db.delete(quizAttempts).where(eq(quizAttempts.quizId, id)).run();
-  db.delete(quizQuestions).where(eq(quizQuestions.quizId, id)).run();
-  return db.delete(quizzes).where(eq(quizzes.id, id)).returning().get();
 }
 
 function createQuestion(
@@ -399,7 +368,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     // Delete existing quiz if present
     const existingQuiz = getQuizByLessonId(lessonId);
     if (existingQuiz) {
-      deleteQuiz(existingQuiz.id);
+      deleteQuiz(db, existingQuiz.id);
     }
 
     // Create the quiz
@@ -425,7 +394,7 @@ export async function action({ params, request }: Route.ActionArgs) {
   if (intent === "delete-quiz") {
     const existingQuiz = getQuizByLessonId(lessonId);
     if (existingQuiz) {
-      deleteQuiz(existingQuiz.id);
+      deleteQuiz(db, existingQuiz.id);
     }
     return { success: true, deleted: true };
   }

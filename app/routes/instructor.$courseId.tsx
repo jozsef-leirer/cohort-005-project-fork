@@ -11,6 +11,7 @@ import type { Route } from "./+types/instructor.$courseId";
 import { getCurrentUserId } from "~/lib/session";
 import { CourseStatus, UserRole } from "~/db/schema";
 import { db } from "~/db";
+import { deleteLesson, deleteModule } from "~/lib/curriculum.server";
 import {
   courses,
   categories,
@@ -233,12 +234,6 @@ function updateModuleTitle(id: number, title: string) {
     .get();
 }
 
-function deleteModule(id: number) {
-  // Delete all lessons in this module first
-  db.delete(lessons).where(eq(lessons.moduleId, id)).run();
-  return db.delete(modules).where(eq(modules.id, id)).returning().get();
-}
-
 function reorderModules(courseId: number, moduleIds: number[]) {
   for (let i = 0; i < moduleIds.length; i++) {
     db.update(modules)
@@ -299,10 +294,6 @@ function updateLessonTitle(id: number, title: string) {
     .where(eq(lessons.id, id))
     .returning()
     .get();
-}
-
-function deleteLesson(id: number) {
-  return db.delete(lessons).where(eq(lessons.id, id)).returning().get();
 }
 
 function reorderLessons(moduleId: number, lessonIds: number[]) {
@@ -746,7 +737,7 @@ export async function action({ params, request }: Route.ActionArgs) {
         { status: 404 }
       );
     }
-    deleteModule(moduleId);
+    deleteModule(db, moduleId);
     return { success: true, field: "module" };
   }
 
@@ -837,7 +828,7 @@ export async function action({ params, request }: Route.ActionArgs) {
         { status: 404 }
       );
     }
-    deleteLesson(lessonId);
+    deleteLesson(db, lessonId);
     return { success: true, field: "lesson" };
   }
 
