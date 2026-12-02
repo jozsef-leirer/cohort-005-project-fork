@@ -15,7 +15,7 @@ import {
   purchases,
   teams,
   teamMembers,
-  coupons,
+  seats,
   CourseStatus,
   TeamMemberRole,
 } from "~/db/schema";
@@ -177,25 +177,25 @@ function getOrCreateTeamForUser(userId: number) {
   return team;
 }
 
-function generateCoupons(
+function generateSeats(
   teamId: number,
   courseId: number,
   purchaseId: number,
   quantity: number
 ) {
-  const created: (typeof coupons.$inferSelect)[] = [];
+  const created: (typeof seats.$inferSelect)[] = [];
   for (let i = 0; i < quantity; i++) {
-    const coupon = db
-      .insert(coupons)
+    const seat = db
+      .insert(seats)
       .values({
         teamId,
         courseId,
-        code: crypto.randomBytes(12).toString("base64url"),
+        claimCode: crypto.randomBytes(12).toString("base64url"),
         purchaseId,
       })
       .returning()
       .get();
-    created.push(coupon);
+    created.push(seat);
   }
   return created;
 }
@@ -209,8 +209,8 @@ function createTeamPurchase(
 ) {
   const purchase = createPurchase(userId, courseId, amountPaid, country);
   const team = getOrCreateTeamForUser(userId);
-  const teamCoupons = generateCoupons(team.id, courseId, purchase.id, quantity);
-  return { purchase, team, coupons: teamCoupons };
+  const teamSeats = generateSeats(team.id, courseId, purchase.id, quantity);
+  return { purchase, team, seats: teamSeats };
 }
 
 const purchaseParamsSchema = z.object({

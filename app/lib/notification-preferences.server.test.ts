@@ -198,11 +198,11 @@ describe("which switches a person sees", () => {
   function buyTeamLicence(userId: number) {
     const purchase = buyIndividually(userId);
     const team = db.insert(schema.teams).values({}).returning().get();
-    db.insert(schema.coupons)
+    db.insert(schema.seats)
       .values({
         teamId: team.id,
         courseId: base.course.id,
-        code: `SEAT-${purchase.id}`,
+        claimCode: `SEAT-${purchase.id}`,
         purchaseId: purchase.id,
       })
       .run();

@@ -1,7 +1,7 @@
 import { and, count, eq, isNull } from "drizzle-orm";
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
 import * as schema from "~/db/schema";
-import { coupons, courses, enrollments, purchases } from "~/db/schema";
+import { seats, courses, enrollments, purchases } from "~/db/schema";
 import {
   enrollStudentInTransaction,
   isEnrolled,
@@ -23,7 +23,7 @@ import {
 
 export type Db = BetterSQLite3Database<typeof schema>;
 
-type Seat = typeof coupons.$inferSelect;
+type Seat = typeof seats.$inferSelect;
 type Enrollment = typeof enrollments.$inferSelect;
 
 export const SEAT_ON_HOLD =
@@ -72,14 +72,14 @@ function claimSeatInTransaction(
   return db.transaction((tx): ClaimSeatResult => {
     const seat = tx
       .select()
-      .from(coupons)
-      .where(eq(coupons.code, seatCode))
+      .from(seats)
+      .where(eq(seats.claimCode, seatCode))
       .get();
     if (!seat) {
       return { ok: false, error: "Seat not found" };
     }
 
-    if (seat.redeemedByUserId !== null) {
+    if (seat.claimedByUserId !== null) {
       return { ok: false, error: "This Seat has already been claimed" };
     }
 
@@ -117,9 +117,9 @@ function claimSeatInTransaction(
     if (!enrolled.ok) return enrolled;
 
     const claimed = tx
-      .update(coupons)
-      .set({ redeemedByUserId: studentId, redeemedAt: now.toISOString() })
-      .where(eq(coupons.id, seat.id))
+      .update(seats)
+      .set({ claimedByUserId: studentId, claimedAt: now.toISOString() })
+      .where(eq(seats.id, seat.id))
       .returning()
       .get();
 
@@ -132,7 +132,7 @@ async function notifyTeamAdmin(
   seat: Seat,
   notifications: Notifications
 ) {
-  if (seat.redeemedByUserId === null) return;
+  if (seat.claimedByUserId === null) return;
 
   const purchase = db
     .select({ userId: purchases.userId })
@@ -145,7 +145,7 @@ async function notifyTeamAdmin(
     .where(eq(courses.id, seat.courseId))
     .get();
   const recipient = purchase && findNotificationPerson(db, purchase.userId);
-  const actor = findNotificationPerson(db, seat.redeemedByUserId);
+  const actor = findNotificationPerson(db, seat.claimedByUserId);
   if (!recipient || !actor || !course) return;
 
   await sendSafely(
@@ -170,12 +170,12 @@ async function notifyTeamAdmin(
 function countSeatsLeft(db: Db, purchaseId: number) {
   const row = db
     .select({ seatsLeft: count() })
-    .from(coupons)
+    .from(seats)
     .where(
       and(
-        eq(coupons.purchaseId, purchaseId),
-        isNull(coupons.redeemedByUserId),
-        isNull(coupons.refundedAt)
+        eq(seats.purchaseId, purchaseId),
+        isNull(seats.claimedByUserId),
+        isNull(seats.refundedAt)
       )
     )
     .get();

@@ -1,7 +1,7 @@
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
 import { eq } from "drizzle-orm";
 import * as schema from "~/db/schema";
-import { coupons, courses, purchases, UserRole, users } from "~/db/schema";
+import { seats, courses, purchases, UserRole, users } from "~/db/schema";
 import {
   DEFAULT_FEED_PREFERENCES,
   NOTIFICATION_CATEGORIES,
@@ -129,9 +129,9 @@ export function visibleNotificationCategories(
     .where(eq(purchases.userId, userId))
     .get();
   const isTeamAdmin = !!db
-    .select({ id: coupons.id })
-    .from(coupons)
-    .innerJoin(purchases, eq(coupons.purchaseId, purchases.id))
+    .select({ id: seats.id })
+    .from(seats)
+    .innerJoin(purchases, eq(seats.purchaseId, purchases.id))
     .where(eq(purchases.userId, userId))
     .get();
   const ownsCourse = !!db

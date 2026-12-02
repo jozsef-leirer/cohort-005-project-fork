@@ -49,11 +49,11 @@ function buySeats(seats: number, country: string | null = null) {
     .get();
   const seatRows = Array.from({ length: seats }, (_, i) =>
     db
-      .insert(schema.coupons)
+      .insert(schema.seats)
       .values({
         teamId: team.id,
         courseId: base.course.id,
-        code: `SEAT-${purchase.id}-${i}`,
+        claimCode: `SEAT-${purchase.id}-${i}`,
         purchaseId: purchase.id,
       })
       .returning()
@@ -68,7 +68,7 @@ describe("claiming a Seat", () => {
 
     const result = await claimSeat(
       db,
-      seats[0].code,
+      seats[0].claimCode,
       base.user.id,
       "GB",
       NOW,
@@ -77,7 +77,7 @@ describe("claiming a Seat", () => {
 
     expect(result).toMatchObject({
       ok: true,
-      seat: { redeemedByUserId: base.user.id, redeemedAt: NOW.toISOString() },
+      seat: { claimedByUserId: base.user.id, claimedAt: NOW.toISOString() },
       enrollment: { userId: base.user.id, courseId: base.course.id },
     });
     expect(isEnrolled(db, base.user.id, base.course.id)).toBe(true);
@@ -96,7 +96,7 @@ describe("claiming a Seat", () => {
     const { seats } = buySeats(1);
     await claimSeat(
       db,
-      seats[0].code,
+      seats[0].claimCode,
       addStudent("Ben").id,
       "GB",
       NOW,
@@ -104,7 +104,7 @@ describe("claiming a Seat", () => {
     );
 
     expect(
-      await claimSeat(db, seats[0].code, base.user.id, "GB", NOW, notifications)
+      await claimSeat(db, seats[0].claimCode, base.user.id, "GB", NOW, notifications)
     ).toEqual({
       ok: false,
       error: "This Seat has already been claimed",
@@ -117,7 +117,7 @@ describe("claiming a Seat", () => {
     raise(purchase.id);
 
     expect(
-      await claimSeat(db, seats[0].code, base.user.id, "GB", NOW, notifications)
+      await claimSeat(db, seats[0].claimCode, base.user.id, "GB", NOW, notifications)
     ).toEqual({
       ok: false,
       error:
@@ -132,7 +132,7 @@ describe("claiming a Seat", () => {
     await approveRefundRequest(db, await raise(purchase.id), platformAdmin.id, null, NOW, fakeNotifications());
 
     expect(
-      await claimSeat(db, seats[0].code, base.user.id, "GB", NOW, notifications)
+      await claimSeat(db, seats[0].claimCode, base.user.id, "GB", NOW, notifications)
     ).toEqual({
       ok: false,
       error:
@@ -152,7 +152,7 @@ describe("claiming a Seat", () => {
     );
 
     expect(
-      await claimSeat(db, seats[0].code, base.user.id, "GB", NOW, notifications)
+      await claimSeat(db, seats[0].claimCode, base.user.id, "GB", NOW, notifications)
     ).toEqual({
       ok: false,
       error: "You are already enrolled in this course",
@@ -161,7 +161,7 @@ describe("claiming a Seat", () => {
       (
         await claimSeat(
           db,
-          seats[0].code,
+          seats[0].claimCode,
           addStudent("Ben").id,
           "GB",
           NOW,
@@ -175,7 +175,7 @@ describe("claiming a Seat", () => {
     const { seats } = buySeats(1, "GB");
 
     expect(
-      await claimSeat(db, seats[0].code, base.user.id, "IN", NOW, notifications)
+      await claimSeat(db, seats[0].claimCode, base.user.id, "IN", NOW, notifications)
     ).toEqual({
       ok: false,
       error:
@@ -195,7 +195,7 @@ describe("claiming a Seat", () => {
     );
 
     expect(
-      await claimSeat(db, seats[0].code, base.user.id, "IN", NOW, notifications)
+      await claimSeat(db, seats[0].claimCode, base.user.id, "IN", NOW, notifications)
     ).toEqual({
       ok: false,
       error: "You are already enrolled in this course",
@@ -207,7 +207,7 @@ describe("the Seat claim Notification", () => {
   it("tells the Team Admin who claimed which course, and how many Seats are left", async () => {
     const { seats } = buySeats(3);
 
-    await claimSeat(db, seats[0].code, base.user.id, "GB", NOW, notifications);
+    await claimSeat(db, seats[0].claimCode, base.user.id, "GB", NOW, notifications);
 
     expect(sentOfKind("seat-claimed")).toEqual([
       {
@@ -233,10 +233,10 @@ describe("the Seat claim Notification", () => {
   it("sends one Notification per claim, counting the Seats left down", async () => {
     const { seats } = buySeats(2);
 
-    await claimSeat(db, seats[0].code, base.user.id, "GB", NOW, notifications);
+    await claimSeat(db, seats[0].claimCode, base.user.id, "GB", NOW, notifications);
     await claimSeat(
       db,
-      seats[1].code,
+      seats[1].claimCode,
       addStudent("Ben").id,
       "GB",
       NOW,
@@ -258,7 +258,7 @@ describe("the Seat claim Notification", () => {
     const { purchase, seats } = buySeats(2);
     raise(purchase.id);
 
-    await claimSeat(db, seats[0].code, base.user.id, "GB", NOW, notifications);
+    await claimSeat(db, seats[0].claimCode, base.user.id, "GB", NOW, notifications);
 
     expect(notifications.sent).toEqual([]);
   });
@@ -274,7 +274,7 @@ describe("the Seat claim Notification", () => {
       fakeNotifications()
     );
 
-    await claimSeat(db, seats[0].code, base.user.id, "GB", NOW, notifications);
+    await claimSeat(db, seats[0].claimCode, base.user.id, "GB", NOW, notifications);
 
     expect(notifications.sent).toEqual([]);
   });
@@ -286,7 +286,7 @@ describe("the Seat claim Notification", () => {
 
     const result = await claimSeat(
       db,
-      seats[0].code,
+      seats[0].claimCode,
       base.user.id,
       "GB",
       NOW,
@@ -295,7 +295,7 @@ describe("the Seat claim Notification", () => {
 
     expect(result).toMatchObject({
       ok: true,
-      seat: { redeemedByUserId: base.user.id },
+      seat: { claimedByUserId: base.user.id },
     });
     expect(isEnrolled(db, base.user.id, base.course.id)).toBe(true);
     expect(logged).toHaveBeenCalledWith(
@@ -312,7 +312,7 @@ describe("the new Enrollment Notification from a Seat claim", () => {
 
     const result = await claimSeat(
       db,
-      seats[0].code,
+      seats[0].claimCode,
       base.user.id,
       "GB",
       NOW,
@@ -339,7 +339,7 @@ describe("the new Enrollment Notification from a Seat claim", () => {
   it("is not sent when the claim is refused", async () => {
     const { seats } = buySeats(1, "GB");
 
-    await claimSeat(db, seats[0].code, base.user.id, "IN", NOW, notifications);
+    await claimSeat(db, seats[0].claimCode, base.user.id, "IN", NOW, notifications);
 
     expect(sentOfKind("new-enrollment")).toEqual([]);
   });
