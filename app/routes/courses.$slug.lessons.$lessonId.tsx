@@ -5,6 +5,7 @@ import type { Route } from "./+types/courses.$slug.lessons.$lessonId";
 import { getCurrentUserId } from "~/lib/session";
 import { getAccess, requireContentAccess } from "~/lib/access.server";
 import { renderComment } from "~/lib/comment-markdown.server";
+import { html, trustedMarkdown, untrustedMarkdown } from "~/lib/text";
 import {
   createComment,
   deleteComment,
@@ -33,7 +34,7 @@ import {
   LessonProgressStatus,
   UserRole,
 } from "~/db/schema";
-import { and, asc, desc, eq, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import {
@@ -152,7 +153,7 @@ function getCourseWithDetails(id: number) {
       ? db
           .select()
           .from(lessons)
-          .where(or(...moduleIds.map((mid) => eq(lessons.moduleId, mid)))!)
+          .where(inArray(lessons.moduleId, moduleIds))
           .orderBy(lessons.position)
           .all()
       : [];
@@ -203,7 +204,7 @@ function getLessonProgressForCourse(userId: number, courseId: number) {
   const courseLessons = db
     .select({ id: lessons.id })
     .from(lessons)
-    .where(or(...courseModules.map((m) => eq(lessons.moduleId, m.id)))!)
+    .where(inArray(lessons.moduleId, courseModules.map((m) => m.id)))
     .all();
 
   if (courseLessons.length === 0) return [];
@@ -214,7 +215,7 @@ function getLessonProgressForCourse(userId: number, courseId: number) {
     .where(
       and(
         eq(lessonProgress.userId, userId),
-        or(...courseLessons.map((l) => eq(lessonProgress.lessonId, l.id)))!
+        inArray(lessonProgress.lessonId, courseLessons.map((l) => l.id))
       )
     )
     .all();
@@ -432,7 +433,16 @@ function getBestAttempt(userId: number, quizId: number) {
     .get();
 }
 
-function calculateGrade(score: any): any {
+type Grade = "A" | "B" | "C" | "D" | "F";
+
+type QuestionResult = {
+  questionId: number;
+  correct: boolean;
+  selectedOptionId: number | null;
+  correctOptionId: number | null;
+};
+
+function calculateGrade(score: number): Grade {
   try {
     if (score >= 0.9) return "A";
     if (score >= 0.8) return "B";
@@ -445,7 +455,11 @@ function calculateGrade(score: any): any {
   }
 }
 
-function computeResult(userId: any, quizId: any, selectedAnswers: any): any {
+function computeResult(
+  userId: number,
+  quizId: number,
+  selectedAnswers: Record<number, number>
+) {
   try {
     const quiz = db.select().from(quizzes).where(eq(quizzes.id, quizId)).get();
     if (!quiz) {
@@ -462,7 +476,7 @@ function computeResult(userId: any, quizId: any, selectedAnswers: any): any {
 
     let correct = 0;
     let total = questions.length;
-    const questionResults: any[] = [];
+    const questionResults: QuestionResult[] = [];
 
     for (let i = 0; i < questions.length; i++) {
       const q = questions[i];
@@ -556,8 +570,6 @@ function computeResult(userId: any, quizId: any, selectedAnswers: any): any {
 
 /**
  * Renders every comment body to sanitised HTML, preserving the reply nesting.
- * Comments are untrusted input, so this must be renderComment — never
- * renderMarkdown, which lets raw HTML through for trusted lesson content.
  */
 async function renderThread(
   nodes: ThreadComment[]
@@ -565,7 +577,10 @@ async function renderThread(
   return Promise.all(
     nodes.map(async (node) => ({
       ...node,
-      bodyHtml: node.deleted ? "" : await renderComment(node.body),
+      body: untrustedMarkdown(node.body),
+      bodyHtml: node.deleted
+        ? html("")
+        : await renderComment(untrustedMarkdown(node.body)),
       replies: await renderThread(node.replies),
     }))
   );
@@ -691,7 +706,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   // Render lesson content from Markdown to HTML server-side
   const contentHtml = lesson.content
-    ? await renderMarkdown(lesson.content)
+    ? await renderMarkdown(trustedMarkdown(lesson.content))
     : null;
 
   // Build prev/next navigation

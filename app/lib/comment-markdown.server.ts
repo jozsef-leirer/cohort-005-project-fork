@@ -1,5 +1,6 @@
 import { marked, Renderer } from "marked";
 import { type Highlighter, createHighlighter } from "shiki";
+import { html, type Html, type UntrustedMarkdown } from "./text";
 
 // ─── Comment Rendering ───
 // Deliberately separate from renderMarkdown (~/lib/markdown.server).
@@ -79,7 +80,9 @@ function safeHref(href: string | null): string | null {
   }
 }
 
-export async function renderComment(markdown: string): Promise<string> {
+export async function renderComment(
+  markdown: UntrustedMarkdown
+): Promise<Html> {
   const hl = await getHighlighter();
 
   const renderer = new Renderer();
@@ -109,5 +112,5 @@ export async function renderComment(markdown: string): Promise<string> {
   // No images in comments — avoids tracking pixels and layout-breaking uploads.
   renderer.image = ({ text }) => escapeHtml(text ?? "");
 
-  return marked.parse(markdown, { renderer, async: false }) as string;
+  return html(marked.parse(markdown, { renderer, async: false }) as string);
 }

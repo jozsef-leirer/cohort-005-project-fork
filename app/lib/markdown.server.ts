@@ -1,5 +1,6 @@
 import { marked, Renderer } from "marked";
 import { type Highlighter, createHighlighter } from "shiki";
+import { html, type Html, type TrustedMarkdown } from "./text";
 
 let highlighter: Highlighter | null = null;
 
@@ -13,7 +14,9 @@ async function getHighlighter(): Promise<Highlighter> {
   return highlighter;
 }
 
-export async function renderMarkdown(markdown: string): Promise<string> {
+export async function renderMarkdown(
+  markdown: TrustedMarkdown
+): Promise<Html> {
   const hl = await getHighlighter();
 
   const renderer = new Renderer();
@@ -34,5 +37,5 @@ export async function renderMarkdown(markdown: string): Promise<string> {
     }
   };
 
-  return marked.parse(markdown, { renderer }) as string;
+  return html(marked.parse(markdown, { renderer }) as string);
 }

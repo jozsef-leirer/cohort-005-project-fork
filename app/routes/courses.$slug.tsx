@@ -16,7 +16,7 @@ import {
   courseRatings,
   LessonProgressStatus,
 } from "~/db/schema";
-import { eq, and, or, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { getRefundOffer, type RefundOffer } from "~/lib/refunds.server";
 import { Card, CardContent, CardHeader } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
@@ -44,6 +44,7 @@ import { Textarea } from "~/components/ui/textarea";
 import { data, isRouteErrorResponse } from "react-router";
 import { formatDuration, formatPrice } from "~/lib/utils";
 import { renderMarkdown } from "~/lib/markdown.server";
+import { trustedMarkdown } from "~/lib/text";
 import { resolveCountry } from "~/lib/country.server";
 import {
   calculatePppPrice,
@@ -100,7 +101,7 @@ function getCourseWithDetails(id: number) {
       ? db
           .select()
           .from(lessons)
-          .where(or(...moduleIds.map((mid) => eq(lessons.moduleId, mid)))!)
+          .where(inArray(lessons.moduleId, moduleIds))
           .orderBy(lessons.position)
           .all()
       : [];
@@ -126,7 +127,7 @@ function getLessonCountForCourse(courseId: number) {
   const count = db
     .select({ count: sql<number>`count(*)` })
     .from(lessons)
-    .where(or(...courseModules.map((m) => eq(lessons.moduleId, m.id)))!)
+    .where(inArray(lessons.moduleId, courseModules.map((m) => m.id)))
     .get();
 
   return count?.count ?? 0;
@@ -155,7 +156,7 @@ function getCourseLessonIds(courseId: number): number[] {
   const courseLessons = db
     .select({ id: lessons.id })
     .from(lessons)
-    .where(or(...courseModules.map((m) => eq(lessons.moduleId, m.id)))!)
+    .where(inArray(lessons.moduleId, courseModules.map((m) => m.id)))
     .all();
 
   return courseLessons.map((l) => l.id);
@@ -177,7 +178,7 @@ function calculateProgress(
         durationMinutes: lessons.durationMinutes,
       })
       .from(lessons)
-      .where(or(...lessonIds.map((id) => eq(lessons.id, id)))!)
+      .where(inArray(lessons.id, lessonIds))
       .all();
 
     const totalDuration = courseLessons.reduce(
@@ -194,7 +195,7 @@ function calculateProgress(
         and(
           eq(lessonProgress.userId, userId),
           eq(lessonProgress.status, LessonProgressStatus.Completed),
-          or(...lessonIds.map((id) => eq(lessonProgress.lessonId, id)))!
+          inArray(lessonProgress.lessonId, lessonIds)
         )
       )
       .all();
@@ -215,7 +216,7 @@ function calculateProgress(
       and(
         eq(lessonProgress.userId, userId),
         eq(lessonProgress.status, LessonProgressStatus.Completed),
-        or(...lessonIds.map((id) => eq(lessonProgress.lessonId, id)))!
+        inArray(lessonProgress.lessonId, lessonIds)
       )
     )
     .get();
@@ -235,7 +236,7 @@ function getLessonProgressForCourse(userId: number, courseId: number) {
   const courseLessons = db
     .select({ id: lessons.id })
     .from(lessons)
-    .where(or(...courseModules.map((m) => eq(lessons.moduleId, m.id)))!)
+    .where(inArray(lessons.moduleId, courseModules.map((m) => m.id)))
     .all();
 
   if (courseLessons.length === 0) return [];
@@ -246,7 +247,7 @@ function getLessonProgressForCourse(userId: number, courseId: number) {
     .where(
       and(
         eq(lessonProgress.userId, userId),
-        or(...courseLessons.map((l) => eq(lessonProgress.lessonId, l.id)))!
+        inArray(lessonProgress.lessonId, courseLessons.map((l) => l.id))
       )
     )
     .all();
@@ -418,7 +419,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
 
   // Render sales copy from Markdown to HTML server-side
-  const salesCopyHtml = await renderMarkdown(courseWithDetails.salesCopy);
+  const salesCopyHtml = await renderMarkdown(
+    trustedMarkdown(courseWithDetails.salesCopy)
+  );
 
   const ratingSummary = getCourseRatingSummary(course.id);
   const userRating = currentUserId

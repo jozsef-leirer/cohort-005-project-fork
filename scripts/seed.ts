@@ -2102,14 +2102,15 @@ This course is still in draft while the cluster examples are rewritten against t
     for (let qi = 0; qi < questionIds.length; qi++) {
       const qId = questionIds[qi];
       const qOptions = optionIds.filter((o) => o.questionId === qId);
-      let selectedOption: (typeof qOptions)[0];
+      const wantCorrect = selectedCorrectIndices.includes(qi);
+      const selectedOption = qOptions.find((o) => o.correct === wantCorrect);
 
-      if (selectedCorrectIndices.includes(qi)) {
-        // Pick correct answer
-        selectedOption = qOptions.find((o) => o.correct)!;
-      } else {
-        // Pick wrong answer
-        selectedOption = qOptions.find((o) => !o.correct)!;
+      // Every seeded question is built with at least one correct and one
+      // incorrect option, so a miss here means the question data is wrong.
+      if (!selectedOption) {
+        throw new Error(
+          `Question ${qId} has no ${wantCorrect ? "correct" : "incorrect"} option to seed an answer with.`
+        );
       }
 
       db.insert(schema.quizAnswers)

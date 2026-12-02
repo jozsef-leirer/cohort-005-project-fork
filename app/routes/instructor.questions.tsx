@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { Route } from "./+types/instructor.questions";
 import { requireInstructorOrAdmin, requireStaff } from "~/lib/access.server";
 import { renderComment } from "~/lib/comment-markdown.server";
+import { untrustedMarkdown } from "~/lib/text";
 import { createComment } from "~/lib/comments.server";
 import { defaultNotifications } from "~/lib/notifications.server";
 import { Button } from "~/components/ui/button";
@@ -139,7 +140,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const rendered = await Promise.all(
     questions.map(async (question) => ({
       ...question,
-      bodyHtml: await renderComment(question.body),
+      bodyHtml: await renderComment(untrustedMarkdown(question.body)),
     }))
   );
 

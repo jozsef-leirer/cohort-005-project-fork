@@ -16,7 +16,18 @@ The issue tracker should have been provided to you. If not, tell the user to run
 
 ### 1. Pin the fixed point
 
-Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
+When the user names a pull request, ask the PR what it targets instead of assuming `main`:
+
+```sh
+base=$(gh pr view <number> --json baseRefName --jq .baseRefName)
+git fetch origin "$base"
+```
+
+The fixed point is then `origin/$base`. A PR raised against a release branch, or against another PR's branch, reviews as a diff against `main` without complaint, and every commit between the two shows up as the author's work.
+
+Otherwise the fixed point is whatever the user said: a commit SHA, branch name, tag, or `HEAD~5`. Ask for it if they said nothing.
+
+Either way, pin the **remote-tracking** ref (`origin/main`) rather than the local branch of the same name. A local `main` nobody has pulled for a week puts a week of other people's commits into the diff.
 
 Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
 
@@ -33,7 +44,9 @@ Look for the originating spec, in this order:
 
 ### 3. Identify the standards sources
 
-Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list.
+Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md`, `CONTRIBUTING.md` or `GLOSSARY.md` exists, it must be on the list.
+
+`GLOSSARY.md` is the authority on product language. `npm run lint:glossary` already catches its bare `_Avoid_` terms in user-facing text, so review only the **qualified** ones: a term parenthesised as wrong in one sense and fine in another, like `Code (for a Seat, which clashes with source code)`. Telling those two senses apart is the judgement no check can make.
 
 On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
 
@@ -78,6 +91,14 @@ If the spec is missing, skip the Spec sub-agent and note this in the final repor
 Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
+
+### When the axes disagree
+
+Some findings are not violations but **contradictions**: the spec demands what a standards document forbids. Language is the commonest shape, where the spec names a word `GLOSSARY.md` lists under `_Avoid_`. Whichever word the author picked, exactly one axis flags it, and read on its own that finding looks like an ordinary slip.
+
+So when one axis flags something the other axis's source demanded, report it under its own `## Contradiction` heading: quote both documents, and name the one you think should give way. The author cannot satisfy both, and deciding which document is wrong is the real work. Omit the heading when the axes agree.
+
+This is not the reranking the two axes exist to prevent. Each sub-agent sees only its own sources, so the contradiction is visible from here and nowhere else.
 
 ## Why two axes
 

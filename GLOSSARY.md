@@ -43,7 +43,7 @@ _Avoid_: Question (on its own, which clashes with quiz questions), Thread
 
 **Discussion Reply**:
 A comment that answers a Discussion Question. Replies are one level deep.
-_Avoid_: Reply (on its own), Answer
+_Avoid_: Reply (on its own), Answer (for a Discussion Reply, which clashes with quiz answers)
 
 ### Purchases
 
@@ -60,7 +60,7 @@ _Avoid_: Team purchase, Bulk purchase
 
 **Seat**:
 One place on a Team Licence that a Student can claim to get an Enrollment.
-_Avoid_: Coupon, Code, Voucher
+_Avoid_: Coupon, Code (for a Seat, which clashes with source code), Voucher
 
 **Unclaimed Seat**:
 A Seat no Student has claimed yet.
@@ -94,7 +94,7 @@ _Avoid_: Pending (for a Refund Request awaiting review)
 
 **Issued Refund**:
 A Refund where the money has been confirmed as sent back to the buyer.
-_Avoid_: Completed, Paid out
+_Avoid_: Completed (for an Issued Refund, which clashes with completed lessons), Paid out
 
 **Failed Refund**:
 A Refund where the money couldn't be sent. The Refund Request stays approved, because the decision hasn't changed.
