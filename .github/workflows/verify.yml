@@ -20,5 +20,6 @@ jobs:
 
       # The checks AGENTS.md names, in the order it names them.
       - run: npm run lint
+      - run: npm run lint:glossary
       - run: npm run typecheck
       - run: npm run test

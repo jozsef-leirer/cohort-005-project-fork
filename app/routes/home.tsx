@@ -204,8 +204,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <span className="text-muted-foreground">at your own pace</span>
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-          Structured courses built by experienced instructors. Track your progress,
-          take quizzes, and build real-world skills.
+          Structured courses built by experienced instructors. Track what
+          you&apos;ve watched, take quizzes, and build real-world skills.
         </p>
         <div className="mt-10 flex items-center justify-center gap-4">
           <Button asChild size="lg">

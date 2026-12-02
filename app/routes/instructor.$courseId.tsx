@@ -2117,7 +2117,7 @@ export default function InstructorCourseEditor({
                           Enrolled
                         </th>
                         <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                          Progress
+                          Watched
                         </th>
                         <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
                           Status
@@ -2177,7 +2177,7 @@ export default function InstructorCourseEditor({
                                 </span>
                               ) : student.progress > 0 ? (
                                 <span className="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-900/30 dark:text-blue-400">
-                                  In Progress
+                                  Started
                                 </span>
                               ) : (
                                 <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800 dark:bg-gray-900/30 dark:text-gray-400">

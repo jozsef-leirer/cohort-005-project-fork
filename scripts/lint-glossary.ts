@@ -40,11 +40,16 @@ function parseAvoidTerms(glossary: string) {
   return { bare: [...new Set(bare)], qualified: [...new Set(qualified)] };
 }
 
+// The glossary governs the language Cadence shows its customers. The DevUI
+// panel is developer tooling that switches between users of every role, so
+// "Student" would be wrong there and "User" is right.
+const NOT_PRODUCT_UI = new Set(["app/components/dev-ui.tsx"]);
+
 function tsxFiles(dir: string, out: string[] = []) {
   for (const entry of readdirSync(dir)) {
     const path = join(dir, entry);
     if (statSync(path).isDirectory()) tsxFiles(path, out);
-    else if (path.endsWith(".tsx")) out.push(path);
+    else if (path.endsWith(".tsx") && !NOT_PRODUCT_UI.has(path)) out.push(path);
   }
   return out;
 }

@@ -285,7 +285,7 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
       <div className="mb-8">
         <h1 className="text-3xl font-bold">My Dashboard</h1>
         <p className="mt-1 text-muted-foreground">
-          Track your learning progress
+          Track what you&apos;ve watched
         </p>
       </div>
 
@@ -302,10 +302,10 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
         </div>
       ) : (
         <div className="space-y-8">
-          {/* In Progress Courses */}
+          {/* Started courses */}
           {inProgressCourses.length > 0 && (
             <section>
-              <h2 className="mb-4 text-xl font-semibold">In Progress</h2>
+              <h2 className="mb-4 text-xl font-semibold">Started</h2>
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {inProgressCourses.map((course) => (
                   <Card key={course.enrollmentId} className="flex flex-col overflow-hidden pt-0">

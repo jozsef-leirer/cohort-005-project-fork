@@ -219,7 +219,7 @@ export default function Team({ loaderData }: Route.ComponentProps) {
       <div className="mb-8">
         <h1 className="text-3xl font-bold">Team Management</h1>
         <p className="mt-1 text-muted-foreground">
-          Manage your team&apos;s course seats and coupon codes
+          Manage your team&apos;s course seats
         </p>
       </div>
 
@@ -381,7 +381,7 @@ function TeamLicenceRow({ licence }: { licence: TeamLicence }) {
           </div>
           {refundRequest?.status === RefundStatus.Open && (
             <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
-              Refund requested — seats on hold
+              Refund request open — seats on hold
             </span>
           )}
           {refundRequest?.status === RefundStatus.Approved && (
