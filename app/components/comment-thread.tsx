@@ -8,14 +8,15 @@ import { Textarea } from "~/components/ui/textarea";
 import { UserAvatar } from "~/components/user-avatar";
 import { cn, formatRelativeTime } from "~/lib/utils";
 import { MAX_COMMENT_LENGTH } from "~/lib/comments";
+import type { Html, UntrustedMarkdown } from "~/lib/text";
 
 // Bodies arrive pre-rendered from the server (renderComment), because comments
 // are untrusted markdown and the sanitising renderer is server-only.
 export type RenderedComment = {
   id: number;
   /** Raw markdown — only used to populate the edit box. */
-  body: string;
-  bodyHtml: string;
+  body: UntrustedMarkdown;
+  bodyHtml: Html;
   createdAt: string;
   editedAt: string | null;
   deleted: boolean;

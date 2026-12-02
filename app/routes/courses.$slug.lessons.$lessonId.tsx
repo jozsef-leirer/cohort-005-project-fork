@@ -5,6 +5,7 @@ import type { Route } from "./+types/courses.$slug.lessons.$lessonId";
 import { getCurrentUserId } from "~/lib/session";
 import { getAccess, requireContentAccess } from "~/lib/access.server";
 import { renderComment } from "~/lib/comment-markdown.server";
+import { html, trustedMarkdown, untrustedMarkdown } from "~/lib/text";
 import {
   createComment,
   deleteComment,
@@ -569,8 +570,6 @@ function computeResult(
 
 /**
  * Renders every comment body to sanitised HTML, preserving the reply nesting.
- * Comments are untrusted input, so this must be renderComment — never
- * renderMarkdown, which lets raw HTML through for trusted lesson content.
  */
 async function renderThread(
   nodes: ThreadComment[]
@@ -578,7 +577,10 @@ async function renderThread(
   return Promise.all(
     nodes.map(async (node) => ({
       ...node,
-      bodyHtml: node.deleted ? "" : await renderComment(node.body),
+      body: untrustedMarkdown(node.body),
+      bodyHtml: node.deleted
+        ? html("")
+        : await renderComment(untrustedMarkdown(node.body)),
       replies: await renderThread(node.replies),
     }))
   );
@@ -704,7 +706,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   // Render lesson content from Markdown to HTML server-side
   const contentHtml = lesson.content
-    ? await renderMarkdown(lesson.content)
+    ? await renderMarkdown(trustedMarkdown(lesson.content))
     : null;
 
   // Build prev/next navigation

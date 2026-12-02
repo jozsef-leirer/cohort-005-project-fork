@@ -341,8 +341,7 @@ export const comments = sqliteTable(
     parentId: integer("parent_id").references(
       (): AnySQLiteColumn => comments.id
     ),
-    // Markdown, 1–5000 chars. Enforced on write, rendered by
-    // renderComment (untrusted input — never renderMarkdown).
+    // Markdown, 1–5000 chars. Enforced on write.
     body: text("body").notNull(),
     createdAt: text("created_at")
       .notNull()

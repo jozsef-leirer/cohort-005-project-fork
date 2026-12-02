@@ -44,6 +44,7 @@ import { Textarea } from "~/components/ui/textarea";
 import { data, isRouteErrorResponse } from "react-router";
 import { formatDuration, formatPrice } from "~/lib/utils";
 import { renderMarkdown } from "~/lib/markdown.server";
+import { trustedMarkdown } from "~/lib/text";
 import { resolveCountry } from "~/lib/country.server";
 import {
   calculatePppPrice,
@@ -418,7 +419,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
 
   // Render sales copy from Markdown to HTML server-side
-  const salesCopyHtml = await renderMarkdown(courseWithDetails.salesCopy);
+  const salesCopyHtml = await renderMarkdown(
+    trustedMarkdown(courseWithDetails.salesCopy)
+  );
 
   const ratingSummary = getCourseRatingSummary(course.id);
   const userRating = currentUserId
