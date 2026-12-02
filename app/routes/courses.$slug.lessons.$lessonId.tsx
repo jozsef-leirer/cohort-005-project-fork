@@ -1020,7 +1020,7 @@ export default function LessonViewer({ loaderData }: Route.ComponentProps) {
       <div className="flex min-h-[60vh] items-center justify-center p-6">
         <div className="max-w-md text-center">
           <ShieldAlert className="mx-auto mb-4 size-16 text-amber-500" />
-          <h1 className="mb-3 text-2xl font-bold">Access Restricted</h1>
+          <h1 className="mb-3 text-2xl font-bold">Region Restricted</h1>
           <p className="mb-4 text-muted-foreground">
             You purchased this course with a Purchasing Power Parity discount
             while in <strong>{purchaseCountryName}</strong>, but you're

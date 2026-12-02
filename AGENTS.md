@@ -3,8 +3,9 @@
 Do these checks in this order before you report a change to `app/` as complete:
 
 1. `npm run lint`
-2. `npm run typecheck`
-3. `npm run test`
+2. `npm run lint:glossary`
+3. `npm run typecheck`
+4. `npm run test`
 
 ## When something breaks
 

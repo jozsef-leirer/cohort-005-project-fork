@@ -1227,7 +1227,7 @@ function CourseProgress({ progress }: { progress: CourseProgressSummary }) {
       <Card>
         <CardContent className="p-6">
           <div className="text-sm font-medium text-muted-foreground">
-            Average progress <span className="font-normal">· all time</span>
+            Average watched <span className="font-normal">· all time</span>
           </div>
           <div className="mt-2 text-3xl font-bold">
             {progress.averageProgressPercent === null
@@ -1769,8 +1769,8 @@ export default function InstructorAnalytics({
                   <CardContent className="py-12 text-center">
                     <p className="font-medium">Nobody is enrolled yet</p>
                     <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-                      Progress and drop-off appear as soon as the first student
-                      joins {selectedCourse?.title}.
+                      Watched time and drop-off appear as soon as the first
+                      student joins {selectedCourse?.title}.
                     </p>
                   </CardContent>
                 </Card>
