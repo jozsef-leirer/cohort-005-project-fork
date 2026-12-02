@@ -113,17 +113,18 @@ export async function loader({ request }: Route.LoaderArgs) {
     // A refunded Team Licence's Unclaimed Seats can never be claimed, so
     // they no longer count towards the team's seats.
     if (coupon.refundedAt !== null) continue;
-    if (!courseMap.has(coupon.courseId)) {
+    let entry = courseMap.get(coupon.courseId);
+    if (!entry) {
       const course = getCourseById(coupon.courseId);
-      courseMap.set(coupon.courseId, {
+      entry = {
         courseId: coupon.courseId,
         courseTitle: course?.title ?? "Unknown Course",
         courseSlug: course?.slug ?? "",
         total: 0,
         claimed: 0,
-      });
+      };
+      courseMap.set(coupon.courseId, entry);
     }
-    const entry = courseMap.get(coupon.courseId)!;
     entry.total++;
     if (coupon.redeemedByUserId !== null) {
       entry.claimed++;

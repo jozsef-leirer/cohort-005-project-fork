@@ -15,7 +15,7 @@ import {
   users,
 } from "~/db/schema";
 import { db } from "~/db";
-import { eq, or, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { Skeleton } from "~/components/ui/skeleton";
@@ -57,7 +57,7 @@ function getLessonCountForCourse(courseId: number) {
   const count = db
     .select({ count: sql<number>`count(*)` })
     .from(lessons)
-    .where(or(...courseModules.map((m) => eq(lessons.moduleId, m.id)))!)
+    .where(inArray(lessons.moduleId, courseModules.map((m) => m.id)))
     .get();
 
   return count?.count ?? 0;
